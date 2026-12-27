@@ -1,0 +1,15 @@
+metric,value
+raw,340249
+utc,102224
+city_changes,102359
+spellings,13
+duplicates,3702
+exact_duplicates,1133
+unique,336547
+tests,900
+refunds,10005
+cancelled,8661
+delivered,316981
+unmatched,0
+store_nights,896
+empty,0
