@@ -2,7 +2,13 @@
 
 **Modify night service and discontinue the blanket fee waiver.** Over eight weeks, 29,343 night deliveries generated ₹1,429,287 before fixed costs and lost ₹631,513 after them. The randomized waiver increased night orders per assigned user by 14.86% while reducing variable contribution per user by ₹12.48. Keep a monitored paid pilot in Bengaluru, gate Mumbai on cost coverage and pause the two highest-loss markets if staffing costs are avoidable.
 
-[Decision memo and report](report.pdf) · [12 answers and SQL](answers.md) · [Experiment](experiment.md) · [AI use](AI.md)
+[Decision memo and report](report.pdf) · [Live dashboard](https://arjungupta72.github.io/zippto-night-owl/) · [12 answers and SQL](answers.md) · [Experiment](experiment.md) · [AI use](AI.md)
+
+## Live links
+
+- **Public GitHub repository:** https://github.com/arjungupta72/zippto-night-owl
+- **Live interactive dashboard (GitHub Pages):** https://arjungupta72.github.io/zippto-night-owl/ *(serves `index.html`; alternative to the platforms listed in the brief — Streamlit source `app.py` is also included below)*
+- **Public report (PDF):** https://arjungupta72.github.io/zippto-night-owl/report.pdf *(also at [report.pdf](report.pdf) in this repository)*
 
 ## Explore the dashboard
 
