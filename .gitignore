@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.db
+*.sqlite*
+*.zip
+.env*
+.streamlit/secrets.toml
+private/
+raw/
+orders.csv
+customers.csv
+stores.csv
+riders.csv
+experiment_assignment.csv
+cost_sheet.json
+cost_rider_by_hour.csv
+questions.md
