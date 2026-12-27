@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zippto · Night Owl</title>
+<style>
+:root{font:15px/1.45 "Segoe UI",Arial,sans-serif;color:#18243d;background:#f3f5fa;--muted:#566580;--blue:#415bcc;--line:#dfe4f0;--red:#b93743;--green:#087b69}
+*{box-sizing:border-box}body{margin:0}main{max-width:1270px;margin:auto;padding:24px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{background:linear-gradient(112deg,#101e3c,#273978);color:white;border-radius:18px;padding:26px 30px}
+h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:-1px}h2{font-size:18px}header p{color:#c5d6ff}
+.brand{font-size:12px;font-weight:bold;letter-spacing:.2em;color:#7de0d6}
+#net{text-align:right;font-weight:bold;font-size:28px;font-variant-numeric:tabular-nums}
+.filters{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:20px 0}
+label{flex:1;display:grid;gap:5px;color:var(--muted);font-size:13px;font-weight:600}
+button,select,input{font:inherit;font-size:14px;min-height:40px;padding:7px 12px;background:white;color:#1f3054;border:1px solid #cdd5e6;border-radius:9px}
+button,select{cursor:pointer}button:hover,button:focus-visible{background:#eef1ff;color:var(--blue)}
+#reset{color:white;background:#273978}#reset:hover{background:var(--blue)}
+#metrics,.pair{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:14px 0}
+.pair{grid-template-columns:1.5fr 1fr}
+section,article{padding:18px;background:white;border:1px solid var(--line);border-radius:14px;min-width:0}
+article{padding:15px 12px}article b{font-size:clamp(17px,1.7vw,25px);display:block;letter-spacing:-.4px;margin:7px 0;overflow-wrap:anywhere}
+small,.sub,footer{color:var(--muted);font-size:13px}.sub{margin:4px 0 12px}
+.negative{color:var(--red)}.positive{color:var(--green)}
+svg{display:block;width:100%;margin-top:12px}svg text{font:13px "Segoe UI",sans-serif;fill:#51617f}
+.rank{display:grid;grid-template-columns:minmax(85px,1fr) 1.4fr 95px;align-items:center;width:100%;gap:8px;text-align:left;border:none;padding:5px 0}
+.rank b{text-align:right}.track{background:#eff1f7;height:12px;border-radius:4px;overflow:hidden}.bar{display:block;height:100%;background:var(--green)}.loss{background:#df6370}
+.scroll{overflow:auto;max-height:315px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:10px;white-space:nowrap;text-align:right;border-bottom:1px solid var(--line)}th{position:sticky;top:0;background:#f2f5fc}
+th:first-child,td:first-child{text-align:left}td button{padding:2px 8px;min-height:28px;color:var(--blue)}
+footer{margin:14px 0}summary{font-weight:bold;cursor:pointer}footer p{margin-top:8px}
+#chat{margin:14px 0}
+#chat form{display:flex;gap:8px;margin-bottom:10px}
+#question{flex:1;min-width:0}
+#chat form button{background:#273978;color:white}
+#chat .examples button{border:none;background:#eff3ff;color:#273978;min-height:30px;font-size:13px;margin:2px}
+#reply{margin-top:12px;border-left:3px solid #415bcc;padding:6px 12px;background:#f5f7ff}
+@media(max-width:1030px){#metrics{grid-template-columns:repeat(3,1fr)}.pair{grid-template-columns:1fr}}
+@media(max-width:600px){main{padding:10px}header{padding:17px}#net{text-align:left}#metrics{grid-template-columns:repeat(2,1fr)}section{padding:12px}label{min-width:130px}select,input{max-width:100%;min-width:0}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="brand">ZIPPTO · OPERATIONS</div><h1>Night Owl</h1><p id="scope"></p></div>
+<div><p>Contribution after store costs</p><div id="net"></div></div></header>
+<div class="filters">
+<label>City<select id="city"><option>All</option></select></label>
+<label>Hour band · IST<select id="period"><option value="Night">Night · 00–04</option><option value="Day">Day · 04–24</option><option value="All">All hours</option></select></label>
+<label>Launch week<select id="week"><option value="All">All 8 weeks</option></select></label>
+<label>Experiment group<select id="arm"><option value="All">All groups</option></select></label>
+<button id="reset">Reset filters</button>
+</div>
+<section id="empty" role="status" hidden>No matching hours. Try another selection or reset filters.</section>
+<div id="results">
+<div id="metrics" aria-live="polite"></div>
+<section id="chat">
+<h2>Ask the data</h2>
+<p class="sub">Ask about one KPI or contribution total. Answers use the filters above and a local set of rules. Change filters to select another group.</p>
+<form id="ask"><input id="question" aria-label="Ask the data" maxlength="150" placeholder="What is the repeat rate?" required><button type="submit">Ask</button></form>
+<div class="examples"><button>Which city has the highest contribution?</button><button>What is the margin per order?</button><button>How many orders?</button><button>What is the on-time rate?</button></div>
+<p id="reply" role="status" hidden></p>
+</section>
+<div class="pair">
+<section><div class="row"><h2>Weekly trend</h2><select aria-label="Trend metric" id="metric"><option value="margin">Contribution (₹)</option><option value="orders">Orders</option><option value="gmv">GMV (₹)</option></select></div>
+<div id="trend"></div><p class="sub" id="trendNote"></p></section>
+<section><h2>Contribution by city</h2><p class="sub">Select a city to filter. Bars show absolute size.</p><div id="cities"></div>
+<p class="sub">Green indicates profit. Red indicates loss.</p></section>
+</div>
+<section>
+<div class="row"><h2>Explore performance</h2><select id="group" aria-label="Break down by"><option value="hour">By hour</option><option value="week">By week</option><option value="arm">By group</option><option value="city">By city</option></select></div>
+<p class="sub">Select a row for a detailed breakdown below. The four filters above control the headline metrics.</p>
+<div class="scroll"><table><thead><tr><th id="key"></th><th>Orders</th><th>GMV</th><th>AOV</th><th>Contribution</th><th>Margin / order</th><th>On time</th></tr></thead><tbody id="detail"></tbody></table></div>
+<div id="drill" hidden><h2 id="drillTitle" style="margin-top:18px"></h2>
+<div class="scroll"><table><thead><tr><th id="drillKey"></th><th>Orders</th><th>GMV</th><th>AOV</th><th>Contribution</th><th>Margin / order</th><th>On time</th></tr></thead><tbody id="drillBody"></tbody></table></div></div>
+</section>
+</div>
+<footer><details open><summary>Definitions and coverage</summary>
+<p id="repeatNote"></p>
+<p>Orders are cleaned deliveries by placement time in IST. Night covers midnight up to 04:00. AOV equals GMV divided by orders. Contribution uses gross profit on discounted goods plus delivery fees, less rider, packaging and night store costs. Each active store-night splits its cost across deliveries. Each empty store-night splits cost equally across the four hours and both groups. Margin per order divides total contribution by orders. On-time rate is the share delivered within promised minutes. A dash means an undefined ratio.</p>
+<p>Treatment users received free night delivery. These order totals describe operating performance. For the causal effect, compare outcomes per assigned user, including nonbuyers.</p></details></footer>
+</main>
+<script>
+"use strict";
+const [hours, repeat] = /*DATA*/null;
+const el = id => document.getElementById(id);
+const cities = [...new Set(hours.map(r => r[1]))].sort();
+const arms = [...new Set(hours.map(r => r[8]))].sort();
+const weeks = [...new Set(hours.map(r => r[0]))].sort((a,b)=>a-b);
+const formatDate = week => "W"+week;
+function weekDate(week,offset){
+  return new Date(Date.UTC(2026,8,28+7*(week-1)+offset)).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
+}
+const number = (x,n=0) => x.toLocaleString("en-IN",{maximumFractionDigits:n,minimumFractionDigits:n});
+const money = (x,n=0) => (x<0?"−":"")+"₹"+number(Math.abs(x),n);
+const ratio = (a,b) => b ? money(a/b,2) : "—";
+const pct = (a,b) => b ? number(100*a/b,1)+"%" : "—";
+const tone = x => x<0 ? "negative" : "positive";
+const clock = h => String(h).padStart(2,"0")+":00";
+const escapeText = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+for(const city of cities) el("city").add(new Option(city,city));
+for(const week of weeks) el("week").add(new Option("W"+week+" · "+weekDate(week,0)+" – "+weekDate(week,6),week));
+for(const arm of arms) el("arm").add(new Option(arm==="treatment"?"Treatment · Free delivery":"Control",arm));
+function inPeriod(hour,period){
+  return period==="All" || (period==="Night" ? hour<4 : hour>=4);
+}
+function totals(rows){
+  const t={orders:0,gmv:0,margin:0,onTime:0,eligible:0};
+  for(const r of rows){
+    t.orders+=r[3];t.gmv+=r[4];t.margin+=r[5];t.onTime+=r[6];t.eligible+=r[7];
+  }
+  return t;
+}
+function groupBy(rows,index){
+  const groups = new Map();
+  for(const r of rows){
+    const key=r[index];
+    if(!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(r);
+  }
+  return [...groups].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([key,items])=>[key,totals(items)]);
+}
+function chart(rows){
+  const metric=el("metric").value;
+  const points=groupBy(rows,0).map(([date,t])=>[date,t[metric]]);
+  const vals=points.map(p=>p[1]);
+  const min=Math.min(0,...vals), max=Math.max(0,...vals);
+  const x=i=>points.length===1?360:105+i*530/(points.length-1);
+  const y=v=>175-150*(v-min)/(max-min||1);
+  const fmt=v=>metric==="orders"?number(v):money(v);
+  const path=points.map(([date,v],i)=>x(i)+","+y(v)).join(" ");
+  let svg='<svg viewBox="0 0 675 210" role="img" aria-label="Weekly trend chart">';
+  for(const v of new Set([min,0,max])){
+    if(v!==0&&Math.abs(y(v)-y(0))<15) continue;
+    svg+='<path stroke="#dce1ec" d="M105 '+y(v)+' H635"/><text x="100" text-anchor="end" y="'+(y(v)+4)+'">'+fmt(v)+'</text>';
+  }
+  svg+='<polyline points="'+path+'" fill="none" stroke="#415bcc" stroke-width="3"/>';
+  points.forEach(([date,v],i)=>{
+    svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3" fill="#415bcc"><title>'+date+' · '+fmt(v)+'</title></circle>';
+    if(i===0||i===points.length-1||i===Math.floor(points.length/2)&&points.length>4)
+      svg+='<text x="'+x(i)+'" text-anchor="middle" y="202">'+formatDate(date)+'</text>';
+  });
+  el("trend").innerHTML=svg+'</svg>';
+  el("trendNote").textContent="Weekly low "+fmt(Math.min(...vals))+" · High "+fmt(Math.max(...vals))+" · "+points.length+(points.length===1?" week":" weeks");
+}
+function detailRows(data,group,buttons){
+  return data.map(([key,t])=>{
+    const name=escapeText(group==="hour"?clock(key):group==="week"?"W"+key:key);
+    const label=buttons?"<button>"+name+"</button>":name;
+    return '<tr><td>'+label+'</td><td>'+number(t.orders)+'</td><td>'+money(t.gmv)+'</td><td>'+ratio(t.gmv,t.orders)+'</td><td class="'+tone(t.margin)+'">'+money(t.margin)+'</td><td>'+ratio(t.margin,t.orders)+'</td><td>'+pct(t.onTime,t.eligible)+'</td></tr>';
+  }).join("");
+}
+function breakdown(rows){
+  const group=el("group").value;
+  const index={week:0,city:1,hour:2,arm:8};
+  const labels={week:"Week",city:"City",hour:"Hour · IST",arm:"Group"};
+  const data=groupBy(rows,index[group]);
+  el("key").textContent=labels[group];
+  el("detail").innerHTML=detailRows(data,group,true);
+  el("drill").hidden=true;
+  el("detail").querySelectorAll("button").forEach((button,i)=>button.onclick=()=>{
+    const key=data[i][0];
+    const subset=rows.filter(row=>row[index[group]]===key);
+    const next=group!=="hour"?"hour":el("city").value==="All"?"city":el("week").value==="All"?"week":"arm";
+    const name=group==="hour"?clock(key):group==="week"?"W"+key:key;
+    el("drillTitle").textContent=name+" · by "+next;
+    el("drillKey").textContent=labels[next];
+    el("drillBody").innerHTML=detailRows(groupBy(subset,index[next]),next,false);
+    el("drill").hidden=false;
+    el("drill").scrollIntoView({behavior:"smooth",block:"nearest"});
+  });
+}
+function answer(question,rows,cohort){
+  const q=question.toLowerCase().replaceAll("-"," ").replaceAll("/"," per ").replace(/[?.!,]/g,"").replace(/\s+/g," ").trim();
+  const help="I can answer one metric for the current selection or rank cities by contribution. Try an example above. Select dates, cities or groups with the filters.";
+  if(/^which city (has|had) (the )?(highest|lowest) (contribution|margin|profit)$/.test(q)){
+    const ranked=groupBy(rows,1).sort((a,b)=>b[1].margin-a[1].margin);
+    if(ranked.length<2) return "Choose All cities to compare contribution across cities.";
+    const winner=q.includes("lowest")?ranked.at(-1):ranked[0];
+    return winner[0]+" has the "+(q.includes("lowest")?"lowest":"highest")+" total contribution at "+money(winner[1].margin,2)+".";
+  }
+  const metric=q.replace(/^(what is |what was |whats |how many |how much |show me |show |give me )/,"").replace(/^the /,"").replace(/^total /,"");
+  const t=totals(rows);
+  if(/^(orders|deliveries|delivered orders|order count)$/.test(metric)) return number(t.orders)+" delivered orders.";
+  if(/^(gmv|gross merchandise value)$/.test(metric)) return "GMV is "+money(t.gmv,2)+".";
+  if(/^(aov|average order value)$/.test(metric)) return "Average order value is "+ratio(t.gmv,t.orders)+" across "+number(t.orders)+" deliveries.";
+  if(/^(contribution|profit|margin|contribution margin)$/.test(metric)) return "Total contribution is "+money(t.margin,2)+" after allocated store costs.";
+  if(/^(contribution |profit |margin |contribution margin )per order$/.test(metric)) return "Margin per order is "+ratio(t.margin,t.orders)+" across "+number(t.orders)+" deliveries.";
+  if(/^(repeat|repeat rate|repeat buyer rate|repeat purchase rate)$/.test(metric)&&cohort) return pct(cohort[3],cohort[2])+" of buyers ordered at least twice ("+number(cohort[3])+" of "+number(cohort[2])+").";
+  if(/^(on time|on time rate|on time delivery rate)$/.test(metric)) return pct(t.onTime,t.eligible)+" arrived on time ("+number(t.onTime)+" of "+number(t.eligible)+").";
+  return help;
+}
+function render(){
+  const city=el("city").value, period=el("period").value;
+  const week=el("week").value, arm=el("arm").value;
+  const rows=hours.filter(r=>(week==="All"||r[0]===Number(week))&&(city==="All"||city===r[1])&&inPeriod(r[2],period)&&(arm==="All"||arm===r[8]));
+  const when=week==="All"?"28 Sep – 22 Nov 2026":"W"+week+" · "+weekDate(week,0)+" – "+weekDate(week,6)+" 2026";
+  el("scope").textContent=[city==="All"?"All cities":city,period==="All"?"Full day":period,arm==="All"?"All groups":arm,when].join(" · ");
+  el("empty").hidden=!!rows.length;
+  el("results").hidden=!rows.length;
+  el("repeatNote").textContent="Repeat rate counts buyers with at least two delivered orders among buyers in the selected city, hour band, week and experiment group. Across all weeks, each buyer is counted once.";
+  const t=totals(rows);
+  el("net").textContent=rows.length?money(t.margin,2):"—";
+  if(!rows.length) return;
+  const cohort=repeat.find(r=>r[0]===city&&r[1]===period&&r[4]===week&&r[5]===arm);
+  el("reply").hidden=true;
+  el("ask").onsubmit=event=>{
+    event.preventDefault();
+    el("reply").textContent=answer(el("question").value,rows,cohort);
+    el("reply").hidden=false;
+  };
+  const cards=[
+    ["Orders",number(t.orders),"Delivered"],
+    ["GMV",money(t.gmv),"Gross value"],
+    ["AOV",ratio(t.gmv,t.orders),"Per delivery"],
+    ["Margin / order",ratio(t.margin,t.orders),"After store costs"],
+    ["Repeat rate",cohort?pct(cohort[3],cohort[2]):"—",cohort?number(cohort[3])+" of "+number(cohort[2]):"Unavailable"],
+    ["On time",pct(t.onTime,t.eligible),number(t.onTime)+" of "+number(t.eligible)]
+  ];
+  el("metrics").innerHTML=cards.map(([title,value,caption])=>'<article><small>'+title+'</small><b>'+value+'</b><small>'+caption+'</small></article>').join("");
+  chart(rows);
+  const ranked=groupBy(rows,1).sort((a,b)=>b[1].margin-a[1].margin);
+  const scale=Math.max(...ranked.map(r=>Math.abs(r[1].margin)))||1;
+  el("cities").innerHTML=ranked.map(([c,t])=>'<button class="rank"><span>'+escapeText(c)+'</span><span class="track"><span class="bar '+(t.margin<0?"loss":"")+'" style="width:'+100*Math.abs(t.margin)/scale+'%"></span></span><b class="'+tone(t.margin)+'">'+money(t.margin)+'</b></button>').join("");
+  el("cities").querySelectorAll("button").forEach((btn,i)=>btn.onclick=()=>{el("city").value=ranked[i][0];render()});
+  breakdown(rows);
+}
+function reset(){
+  el("city").value="All";el("period").value="Night";
+  el("week").value="All";el("arm").value="All";
+  el("metric").value="margin";el("group").value="hour";render();
+}
+for(const id of ["city","week","arm","metric","group","period"]) el(id).onchange=render;
+
+el("reset").onclick=reset;
+el("chat").querySelectorAll("button[type]:not([type=submit]), .examples button").forEach(button=>button.onclick=()=>{
+  el("question").value=button.textContent;
+  el("ask").requestSubmit();
+});
+reset();
+</script>
+</body>
+</html>
